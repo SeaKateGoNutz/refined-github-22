@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # SHA pins in workflows and composite actions stay current. Dependabot
+  # updates the commit and the trailing version comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

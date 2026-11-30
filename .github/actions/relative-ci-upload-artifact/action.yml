@@ -1,0 +1,49 @@
+# Local copy of relative-ci/agent-upload-artifact-action v2.0.0
+# (a2b5741b4f7e6a989c84ec1a3059696b23c152e5).
+# The upstream composite uses actions/upload-artifact@v4. This org requires
+# every action to be pinned to a full commit SHA, so the upload step is pinned
+# to the commit that tag currently resolves to (v4.6.2).
+name: 'RelativeCI agent upload artifact'
+description: 'Upload RelativeCI artifact to share with relative-ci/agent-action'
+branding:
+  icon: 'box'
+  color: 'blue'
+inputs:
+  webpackStatsFile:
+    description: 'Path to your local webpack stats file'
+    required: false
+    default: './webpack-stats.json'
+  artifactName:
+    description: 'Artifact name to upload'
+    required: false
+    default: 'relative-ci-artifacts'
+  artifactWebpackStatsFile:
+    description: 'Artifact webpack stats file name'
+    required: false
+    default: webpack-stats.json
+  retentionDays:
+    description: actions/upload-artifact retention-days value
+    required: false
+    default: 90
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Prepare artifacts
+      id: artifacts-dir
+      run: |
+        TMP_ARTIFACT_DIR=$RUNNER_TEMP/$ARTIFACT_NAME
+        mkdir $TMP_ARTIFACT_DIR
+        cp $WEBPACK_STATS_FILE $TMP_ARTIFACT_DIR/$ARTIFACT_WEBPACK_STATS_FILE
+        echo "tmpArtifactDir=${TMP_ARTIFACT_DIR}" >> $GITHUB_OUTPUT
+      shell: bash
+      env:
+        WEBPACK_STATS_FILE: ${{ inputs.webpackStatsFile }}
+        ARTIFACT_NAME: ${{ inputs.artifactName }}
+        ARTIFACT_WEBPACK_STATS_FILE: ${{ inputs.artifactWebpackStatsFile }}
+    - name: Upload artifacts
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: ${{ inputs.artifactName }}
+        path: ${{ steps.artifacts-dir.outputs.tmpArtifactDir }}
+        retention-days: ${{ inputs.retentionDays }}
