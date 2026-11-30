@@ -27,7 +27,7 @@ inputs:
     default: 90
 
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Prepare artifacts
       id: artifacts-dir
